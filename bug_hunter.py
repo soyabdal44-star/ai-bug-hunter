@@ -31,7 +31,7 @@ def scan_code(filename):
         print(f"Issues found: {len(bugs)}")
 
         for line, issue in bugs:
-            print(f"Line {line}: {issue}")
+            print(f"Line {line}: {issue}")scan_code(
 
         if not bugs:
             print("No basic issues detected.")
@@ -47,3 +47,4 @@ if __name__ == "__main__":
         scan_code(sys.argv[1])
     else:
         print("Usage: python bug_hunter.py filename.py")
+scan_code("sample.py")

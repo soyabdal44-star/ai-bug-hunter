@@ -1,51 +1,69 @@
 import ast
 import sys
+import os
+
+
+class BugHunter(ast.NodeVisitor):
+
+    def __init__(self):
+        self.issues = []
+
+    def visit_Call(self, node):
+        if isinstance(node.func, ast.Name):
+            if node.func.id == "eval":
+                self.issues.append(
+                    (node.lineno, "Use of eval() detected")
+                )
+
+        self.generic_visit(node)
+
+    def visit_ExceptHandler(self, node):
+        if node.type is None:
+            self.issues.append(
+                (node.lineno, "Bare except detected")
+            )
+
+        self.generic_visit(node)
+
 
 def scan_code(filename):
-    print("\nAI BUG HUNTER")
-    print("=" * 35)
+
+    print("\n===== AI BUG HUNTER =====")
+    print("Scanning:", filename)
+
+    if not os.path.isfile(filename):
+        print("ERROR: File not found!")
+        return
 
     try:
         with open(filename, "r", encoding="utf-8") as file:
             code = file.read()
 
         tree = ast.parse(code)
-        bugs = []
 
-        for node in ast.walk(tree):
+        hunter = BugHunter()
+        hunter.visit(tree)
 
-            if isinstance(node, ast.ExceptHandler):
-                if node.type is None:
-                    bugs.append(
-                        (node.lineno, "Bare exception detected")
-                    )
+        if hunter.issues:
+            print("\nIssues Found:")
 
-            if isinstance(node, ast.Call):
-                if isinstance(node.func, ast.Name):
-                    if node.func.id == "eval":
-                        bugs.append(
-                            (node.lineno, "Potentially unsafe eval()")
-                        )
+            for line, issue in hunter.issues:
+                print(f"Line {line}: {issue}")
 
-        print(f"\nFile scanned: {filename}")
-        print(f"Issues found: {len(bugs)}")
-
-        for line, issue in bugs:
-            print(f"Line {line}: {issue}")scan_code(
-
-        if not bugs:
-            print("No basic issues detected.")
+        else:
+            print("\nNo issues found!")
 
     except SyntaxError as error:
-        print("Syntax error:", error)
+        print("Syntax Error:", error)
 
-    except FileNotFoundError:
-        print("File not found.")
+    except Exception as error:
+        print("Error:", error)
+
 
 if __name__ == "__main__":
+
     if len(sys.argv) > 1:
         scan_code(sys.argv[1])
     else:
-        print("Usage: python bug_hunter.py filename.py")
-scan_code("sample.py")
-
+        scan_code("sample.py")
+        

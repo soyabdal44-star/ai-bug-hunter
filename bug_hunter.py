@@ -48,3 +48,4 @@ if __name__ == "__main__":
     else:
         print("Usage: python bug_hunter.py filename.py")
 scan_code("sample.py")
+
